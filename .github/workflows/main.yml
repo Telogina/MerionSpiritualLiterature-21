@@ -1,5 +1,6 @@
 
 
+
 name: Build Merion APK
 
 on:
@@ -27,18 +28,25 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          cmdline-tools-version: '12.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - name: Install Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Build Merion APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload Merion APK
         uses: actions/upload-artifact@v4
         with:
-          name: Merion-Spiritual-Literature-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Merion-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
