@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#064d32">
+<title>መርዮን መንፈሳዊ ሥነ ጽሑፍ</title>
+<style>
+:root{--green:#087443;--dark:#064d32;--light:#eaf5ef;--gold:#d4af37;--red:#a52828;--ink:#183329}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:var(--ink);font-family:Arial,"Noto Sans Ethiopic",sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,var(--dark),var(--green));color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#e5f3e9}
+main{max-width:1050px;margin:20px auto;padding:0 12px}.panel{background:white;border:1px solid #dce8df;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #153b2610}
+.hidden{display:none!important}h2,h3{color:var(--dark);margin-top:0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+label{display:block;font-weight:600;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #c8d8ce;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}input[type=checkbox]{width:auto}
+button{border:0;border-radius:8px;background:var(--green);color:white;padding:10px 15px;font:inherit;font-weight:600;margin:5px 4px 5px 0;cursor:pointer}
+button.secondary{background:#60756a}button.danger{background:var(--red)}button.gold{background:#9b7910}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stat{background:var(--light);padding:14px;border-radius:10px;border-left:4px solid var(--gold)}.stat strong{display:block;font-size:21px;color:var(--dark)}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.book,.item{border:1px solid #dce8df;border-radius:10px;padding:12px;background:#fff;overflow-wrap:anywhere}.cover{width:100%;height:155px;object-fit:contain;background:#f0f3f1;border-radius:7px}
+.notice{background:#fff8df;border-left:4px solid var(--gold);padding:11px;border-radius:7px;margin:10px 0}.success{color:#087443}.error{color:#a52828}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#edf2ee;font-size:13px}.pending{background:#fff0c9}.approved{background:#dff4e6}.rejected{background:#fde5e5}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.tabs button{background:#e6eee9;color:var(--dark)}.tabs button.active{background:var(--green);color:white}
+hr{border:0;border-top:1px solid #e2eae5;margin:18px 0}iframe{width:100%;height:70vh;border:1px solid #ccd8d0;border-radius:8px}article{white-space:pre-wrap;line-height:1.9;padding:10px}footer{text-align:center;padding:22px;color:#66776d}
+small{color:#60756a}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e3ebe5}th{background:#edf5ef}
+@media(max-width:560px){.panel{padding:13px}header h1{font-size:19px}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><h1>መርዮን መንፈሳዊ ሥነ ጽሑፍ</h1><p>የእውቀት ዓለም በእጅዎ!</p></header>
+<main>
+<section id="login" class="panel">
+<h2>መግቢያ / Login</h2>
+<label>የተጠቃሚ ዓይነት</label><select id="role"><option value="reader">Reader</option><option value="admin">Admin</option></select>
+<label>Username</label><input id="username" autocomplete="username" placeholder="Username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">ግባ / Login</button><p id="loginMessage" class="error"></p>
+<p><small>የመጀመሪያ Admin መግቢያ: username <b>admin</b>፣ password <b>12345</b>. ከገቡ በኋላ ይለፍ ቃሉን ይቀይሩ።</small></p>
+</section>
+
+<section id="admin" class="hidden">
+<div class="panel"><div class="row"><div><h2>Admin Dashboard</h2><small>የመርዮን አስተዳደር</small></div><button class="secondary" id="adminLogout">Logout</button></div>
+<div class="grid">
+<div class="stat">ጠቅላላ መጻሕፍት<strong id="totalBooks">0</strong></div>
+<div class="stat">የክፍያ ጥያቄዎች<strong id="pendingCount">0</strong></div>
+<div class="stat">የተፈቀደ ገቢ<strong id="totalRevenue">0 ETB</strong></div>
+</div>
+<div class="tabs">
+<button data-tab="adminBooksTab" class="active">መጻሕፍት</button>
+<button data-tab="paymentsTab">የገዢ መረጃ / ክፍያ</button>
+<button data-tab="reportsTab">የሽያጭ ሪፖርት</button>
+<button data-tab="settingsTab">ቅንብሮች</button>
+</div>
+<div id="adminBooksTab" class="adminTab">
+<h3>አዲስ መጽሐፍ ጫን</h3>
+<label>የመጽሐፍ ርዕስ</label><input id="bookTitle">
+<label>ደራሲ</label><input id="bookAuthor">
+<label>ዋጋ (ETB) — 0 ከሆነ ነፃ ነው</label><input id="bookPrice" type="number" min="0" step="0.01" value="0">
+<label>የመጽሐፍ ሽፋን (አማራጭ)</label><input id="bookCover" type="file" accept="image/*">
+<label>PDF/TXT ፋይል</label><input id="bookFile" type="file" accept=".pdf,.txt,application/pdf,text/plain">
+<button id="uploadBtn">መጽሐፍ ጫን</button><p id="uploadMessage"></p><hr>
+<h3>የተጫኑ መጻሕፍት</h3><div id="adminBooks" class="bookgrid"></div>
+</div>
+<div id="paymentsTab" class="adminTab hidden">
+<h3>የገዢ መረጃና የክፍያ ጥያቄዎች</h3><p><small>ክፍያውን በTelebirr/CBE Birr መለያዎ ካረጋገጡ በኋላ ብቻ ይፍቀዱ።</small></p><div id="paymentList"></div>
+</div>
+<div id="reportsTab" class="adminTab hidden">
+<h3>የሽያጭ ሪፖርት</h3><div class="grid">
+<div><label>ከቀን</label><input type="date" id="reportFrom"></div>
+<div><label>እስከ ቀን</label><input type="date" id="reportTo"></div></div>
+<button id="runReport">ሪፖርት አሳይ</button><button id="exportReport" class="secondary">CSV አውርድ</button>
+<div class="grid"><div class="stat">የተፈቀዱ ሽያጮች<strong id="reportSales">0</strong></div><div class="stat">ጠቅላላ ገቢ<strong id="reportRevenue">0 ETB</strong></div><div class="stat">በመጠባበቅ ላይ<strong id="reportPending">0</strong></div></div>
+<div id="reportBreakdown"></div>
+</div>
+<div id="settingsTab" class="adminTab hidden">
+<h3>የክፍያ መመሪያዎች</h3>
+<label>የTelebirr ነጋዴ/ስልክ ቁጥር</label><input id="telebirrAccount" placeholder="የክፍያ ቁጥር">
+<label>የCBE Birr መለያ/ስልክ ቁጥር</label><input id="cbeAccount" placeholder="የክፍያ ቁጥር">
+<label>የክፍያ መመሪያ</label><textarea id="paymentNote" rows="3" placeholder="ደንበኞች እንዴት እንዲከፍሉ ይግለጹ"></textarea>
+<button id="savePaySettings">የክፍያ ቅንብር አስቀምጥ</button><p id="settingsMessage"></p>
+<hr><h3>የአስተዳዳሪ ይለፍ ቃል ቀይር</h3>
+<label>አሁን ያለው ይለፍ ቃል</label><input id="oldAdminPass" type="password">
+<label>አዲስ ይለፍ ቃል (ቢያንስ 6 ቁምፊ)</label><input id="newAdminPass" type="password">
+<button id="changePassword">ይለፍ ቃል ቀይር</button><p id="passwordMessage"></p>
+<hr><h3>የመረጃ ምትኬ</h3><button id="backupBtn">የመረጃ ምትኬ JSON አውርድ</button>
+<p class="notice">ማስጠንቀቂያ፦ ይህ ስሪት በአንድ ስልክ/ብራውዘር ላይ ይሰራል። እውነተኛ የኦንላይን ክፍያና ከብዙ ስልኮች የሚሰራ ማዕከላዊ ቁጥጥር Backend/Server እና የክፍያ አቅራቢ ውህደት ይፈልጋል። በዚህ ስሪት ክፍያ በእጅ ይረጋገጣል፤ በራስ-ሰር አይቀበልም።</p>
+</div></div>
+</section>
+
+<section id="reader" class="hidden"><div class="panel"><div class="row"><div><h2>Reader Dashboard</h2><small>መጻሕፍትን ይፈልጉና ያንብቡ</small></div><button class="secondary" id="readerLogout">Logout</button></div>
+<label>መጽሐፍ ፈልግ</label><input id="bookSearch" placeholder="በርዕስ ወይም በደራሲ ፈልግ"><div id="readerBooks" class="bookgrid"></div>
+<hr><h3>የእኔ የግዢ / ክፍያ ታሪክ</h3><label>የግዢ ጊዜ የተጠቀሙት ስልክ ቁጥር</label><input id="historyPhone" placeholder="09..."><button id="showHistory">ታሪክ አሳይ</button><div id="myPayments"></div>
+</div></section>
+<section id="buy" class="hidden"><div class="panel"><h2>መጽሐፍ ለመግዛት</h2><p id="buyBookInfo"></p>
+<label>ሙሉ ስም</label><input id="buyerName" placeholder="ሙሉ ስም">
+<label>ስልክ ቁጥር</label><input id="buyerPhone" type="tel" placeholder="09...">
+<label>የክፍያ ዘዴ</label><select id="payMethod"><option value="Telebirr">Telebirr</option><option value="CBE Birr">CBE Birr</option></select>
+<div id="payInstructions" class="notice"></div>
+<label>የክፍያ ማረጋገጫ / የግብይት ቁጥር</label><input id="paymentReference" placeholder="የግብይት ቁጥር">
+<button id="submitPayment">የክፍያ ጥያቄ ላክ</button><button class="secondary" id="cancelBuy">ተመለስ</button><p id="buyMessage"></p>
+</div></section>
+<section id="reading" class="hidden"><div class="panel"><div class="row"><h2 id="readingTitle">መጽሐፍ ማንበቢያ</h2><button class="secondary" id="backToReader">ተመለስ</button></div><p id="readingAuthor"></p><div id="pdfArea" class="hidden"><iframe id="pdfFrame" title="PDF Reader"></iframe></div><div id="textArea" class="hidden"><article id="readerText"></article></div><p id="readingError" class="error"></p></div></section>
+</main><footer>Merion Spiritual Literature © 2026</footer>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const DB="MerionLibrary",STORE="books";
+let db=null,books=[],payments=[],currentBook=null,currentUrl=null,settings={};
+const defaults={adminPass:"12345",telebirrAccount:"",cbeAccount:"",paymentNote:"ከላይ ባለው መለያ ይክፈሉ። ከከፈሉ በኋላ የግብይት ቁጥሩን ያስገቡ።"};
+function readSettings(){try{return {...defaults,...JSON.parse(localStorage.getItem("merion_settings")||"{}")}}catch{return {...defaults}}}
+function saveSettings(){localStorage.setItem("merion_settings",JSON.stringify(settings))}
+function show(id){["login","admin","reader","buy","reading"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");window.scrollTo(0,0)}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function put(x){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).add(x);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function update(x){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(x);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function del(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
+const approved=()=>payments.filter(p=>p.status==="approved");
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function refresh(){const rows=await all();books=rows.filter(x=>x.kind==="book"||!x.kind);payments=rows.filter(x=>x.kind==="payment");drawBooks();drawPayments();stats()}
+function stats(){$("totalBooks").textContent=books.length;$("pendingCount").textContent=payments.filter(p=>p.status==="pending").length;$("totalRevenue").textContent=money(approved().reduce((s,p)=>s+Number(p.amount),0))}
+function hasAccess(id){return payments.some(p=>p.bookId===id&&p.status==="approved")}
+function drawBooks(){
+const q=($("bookSearch").value||"").toLowerCase();$("adminBooks").innerHTML="";$("readerBooks").innerHTML="";
+if(!books.length){$("adminBooks").textContent="ገና መጽሐፍ አልተጫነም።";$("readerBooks").textContent="ገና መጽሐፍ አልተጫነም።";return}
+books.forEach(b=>{
+const card=document.createElement("div");card.className="book";
+if(b.cover){const im=document.createElement("img");im.className="cover";im.src=b.cover;im.alt="Book cover";card.append(im)}
+const h=document.createElement("h3");h.textContent=b.title;const p=document.createElement("p");p.textContent="ደራሲ: "+(b.author||"—")+" | "+(Number(b.price)>0?money(b.price):"ነፃ");card.append(h,p);
+const open=document.createElement("button");open.textContent=Number(b.price)>0&&!hasAccess(b.id)?"ይግዙ":"አንብብ";open.onclick=()=>{if(Number(b.price)>0&&!hasAccess(b.id))startBuy(b);else openBook(b)};card.append(open);
+if((b.title+" "+(b.author||"")).toLowerCase().includes(q))$("readerBooks").append(card);
+const adminCard=card.cloneNode(true);adminCard.querySelector("button").onclick=()=>openBook(b);const remove=document.createElement("button");remove.className="danger";remove.textContent="ሰርዝ";remove.onclick=async()=>{if(confirm("መጽሐፉን ይሰርዙ?")){await del(b.id);await refresh()}};adminCard.append(remove);$("adminBooks").append(adminCard);
+});
+}
+async function upload(){
+const title=$("bookTitle").value.trim(),file=$("bookFile").files[0],price=Number($("bookPrice").value||0),author=$("bookAuthor").value.trim();
+if(!title||!file){$("uploadMessage").textContent="ርዕስና PDF/TXT ፋይል ያስፈልጋሉ።";return}
+if(!/\.(pdf|txt)$/i.test(file.name)){ $("uploadMessage").textContent="PDF ወይም TXT ብቻ ይጫኑ።";return}
+if(!Number.isFinite(price)||price<0){$("uploadMessage").textContent="ትክክለኛ ዋጋ ያስገቡ።";return}
+let cover="";const cf=$("bookCover").files[0];if(cf)cover=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>resolve("");r.readAsDataURL(cf)});
+try{await put({kind:"book",title,author,price,file,fileName:file.name,cover,createdAt:Date.now()});$("uploadMessage").textContent="መጽሐፉ ተጭኗል።";["bookTitle","bookAuthor","bookFile","bookCover"].forEach(id=>$(id).value="");$("bookPrice").value="0";await refresh()}catch(e){$("uploadMessage").textContent="መጽሐፉን ማስቀመጥ አልተቻለም።"}
+}
+function openBook(b){
+$("readingTitle").textContent=b.title;$("readingAuthor").textContent="ደራሲ: "+(b.author||"");$("readingError").textContent="";$("pdfArea").classList.add("hidden");$("textArea").classList.add("hidden");
+if(currentUrl)URL.revokeObjectURL(currentUrl);
+const blob=b.file instanceof Blob?b.file:new Blob([b.file]);if((b.fileName||"").toLowerCase().endsWith(".pdf")){currentUrl=URL.createObjectURL(blob);$("pdfFrame").src=currentUrl;$("pdfArea").classList.remove("hidden")}else{blob.text().then(t=>{$("readerText").textContent=t;$("textArea").classList.remove("hidden")})}
+show("reading");
+}
+function startBuy(b){
+currentBook=b;$("buyBookInfo").textContent=b.title+" — "+money(b.price);
+const method=$("payMethod").value;showInstructions(method);$("buyMessage").textContent="";show("buy");
+}
+function showInstructions(method){
+const account=method==="Telebirr"?settings.telebirrAccount:settings.cbeAccount;
+$("payInstructions").textContent=method+"  |  የክፍያ መለያ: "+(account||"Admin የመለያ ቁጥር አላስገባም")+"  |  "+settings.paymentNote;
+}
+async function submitPayment(){
+if(!currentBook)return;const name=$("buyerName").value.trim(),phone=$("buyerPhone").value.trim(),ref=$("paymentReference").value.trim();
+if(!name||!phone||!ref){$("buyMessage").textContent="ስም፣ ስልክና የግብይት ቁጥር ያስገቡ።";return}
+if(!/^[0-9+() -]{7,20}$/.test(phone)){$("buyMessage").textContent="ትክክለኛ ስልክ ቁጥር ያስገቡ።";return}
+try{await put({kind:"payment",bookId:currentBook.id,bookTitle:currentBook.title,amount:Number(currentBook.price),method:$("payMethod").value,name,phone,reference:ref,status:"pending",createdAt:Date.now()});$("historyPhone").value=phone;$("buyMessage").textContent="የክፍያ ጥያቄዎ ተመዝግቧል። Admin እስኪያረጋግጥ ይጠብቁ።";$("paymentReference").value="";await refresh()}catch(e){$("buyMessage").textContent="ጥያቄውን ማስቀመጥ አልተቻለም።"}
+}
+function drawPayments(){
+const box=$("paymentList");box.innerHTML="";if(!payments.length){box.textContent="የክፍያ ጥያቄ የለም።";return}
+[...payments].sort((a,b)=>b.createdAt-a.createdAt).forEach(p=>{
+const d=document.createElement("div");d.className="item";const status=document.createElement("span");status.className="pill "+p.status;status.textContent=p.status==="approved"?"ተፈቅዷል":p.status==="rejected"?"ተከልክሏል":"በመጠባበቅ ላይ";
+const t=document.createElement("p");t.textContent=`ገዢ: ${p.name} | ስልክ: ${p.phone} | መጽሐፍ: ${p.bookTitle} | ${money(p.amount)} | ${p.method} | Ref: ${p.reference} | ${new Date(p.createdAt).toLocaleString()}`;d.append(status,t);
+if(p.status==="pending"){const a=document.createElement("button");a.textContent="ክፍያውን አረጋግጥና ፍቀድ";a.onclick=()=>setPayment(p.id,"approved");const r=document.createElement("button");r.className="danger";r.textContent="ክልክል";r.onclick=()=>setPayment(p.id,"rejected");d.append(a,r)}box.append(d);
+});
+}
+async function setPayment(id,status){const p=payments.find(x=>x.id===id);if(!p)return;if(status==="approved"&&!confirm("ክፍያውን በTelebirr/CBE Birr አረጋግጠዋል? ከሆነ ብቻ ይፍቀዱ።"))return;p.status=status;p.reviewedAt=Date.now();await update(p);await refresh();report()}
+function showHistory(){const phone=$("historyPhone").value.trim(),box=$("myPayments");box.innerHTML="";if(!phone){box.textContent="የግዢ ጊዜ የተጠቀሙትን ስልክ ቁጥር ያስገቡ።";return}const mine=payments.filter(p=>p.phone===phone);if(!mine.length){box.textContent="በዚህ ስልክ ቁጥር የተመዘገበ ግዢ አልተገኘም።";return}mine.sort((a,b)=>b.createdAt-a.createdAt).forEach(p=>{const d=document.createElement("div");d.className="item";d.textContent=`${p.bookTitle} | ${money(p.amount)} | ${p.method} | ${new Date(p.createdAt).toLocaleString()} | ${p.status==="approved"?"ተፈቅዷል":p.status==="rejected"?"ተከልክሏል":"በመጠባበቅ ላይ"}`;box.append(d)})}
+function report(){
+const from=$("reportFrom").value?new Date($("reportFrom").value+"T00:00:00").getTime():0,to=$("reportTo").value?new Date($("reportTo").value+"T23:59:59").getTime():Infinity;
+const ps=payments.filter(p=>p.createdAt>=from&&p.createdAt<=to),ok=ps.filter(p=>p.status==="approved");
+$("reportRevenue").textContent=money(ok.reduce((s,p)=>s+Number(p.amount),0));$("reportSales").textContent=ok.length;$("reportPending").textContent=ps.filter(p=>p.status==="pending").length;
+const by={};ok.forEach(p=>by[p.method]=(by[p.method]||0)+Number(p.amount));
+$("reportBreakdown").innerHTML="<h3>በክፍያ ዘዴ የተከፋፈለ ገቢ</h3>"+(Object.keys(by).length?Object.entries(by).map(([k,v])=>`<p>${safe(k)}: ${money(v)}</p>`).join(""):"<p>በዚህ ጊዜ የተፈቀደ ሽያጭ የለም።</p>");
+}
+function csv(){const rows=[["Date","Buyer","Phone","Book","Amount ETB","Method","Reference","Status"],...payments.map(p=>[new Date(p.createdAt).toISOString(),p.name,p.phone,p.bookTitle,p.amount,p.method,p.reference,p.status])];const content="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download(new Blob([content],{type:"text/csv;charset=utf-8"}),"merion-sales-report.csv")}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+async function backup(){const rows=await all();const data={createdAt:new Date().toISOString(),records:rows,settings};download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"merion-backup.json")}
+function login(){const role=$("role").value,u=$("username").value.trim(),p=$("password").value;if(role==="admin"&&u==="admin"&&p===settings.adminPass){show("admin");refresh();loadPaySettings();report()}else if(role==="reader"&&u==="reader"&&p==="12345"){show("reader");refresh()}else $("loginMessage").textContent="Username ወይም Password ትክክል አይደለም።"}
+function logout(){if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}$("password").value="";show("login")}
+function loadPaySettings(){$("telebirrAccount").value=settings.telebirrAccount;$("cbeAccount").value=settings.cbeAccount;$("paymentNote").value=settings.paymentNote}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll(".adminTab").forEach(x=>x.classList.add("hidden"));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));$(b.dataset.tab).classList.remove("hidden");b.classList.add("active");if(b.dataset.tab==="reportsTab")report()});
+$("loginBtn").onclick=login;$("password").onkeydown=e=>{if(e.key==="Enter")login()};$("adminLogout").onclick=logout;$("readerLogout").onclick=logout;$("uploadBtn").onclick=upload;$("bookSearch").oninput=drawBooks;$("backToReader").onclick=()=>show("reader");$("submitPayment").onclick=submitPayment;$("cancelBuy").onclick=()=>show("reader");$("payMethod").onchange=()=>showInstructions($("payMethod").value);$("showHistory").onclick=showHistory;$("runReport").onclick=report;$("exportReport").onclick=csv;$("backupBtn").onclick=backup;
+$("savePaySettings").onclick=()=>{settings.telebirrAccount=$("telebirrAccount").value.trim();settings.cbeAccount=$("cbeAccount").value.trim();settings.paymentNote=$("paymentNote").value.trim();saveSettings();$("settingsMessage").textContent="የክፍያ ቅንብሮች ተቀምጠዋል።"};
+$("changePassword").onclick=()=>{const old=$("oldAdminPass").value,nw=$("newAdminPass").value;if(old!==settings.adminPass){$("passwordMessage").textContent="የአሁኑ ይለፍ ቃል አልተስማማም።";return}if(nw.length<6){$("passwordMessage").textContent="አዲሱ ይለፍ ቃል ቢያንስ 6 ቁምፊ ይሁን።";return}settings.adminPass=nw;saveSettings();$("passwordMessage").textContent="ይለፍ ቃሉ ተቀይሯል።";$("oldAdminPass").value=$("newAdminPass").value=""};
+$("cancelBuy").onclick=()=>show("reader");
+(async()=>{settings=readSettings();saveSettings();try{db=await openDB();await refresh()}catch(e){$("loginMessage").textContent="Database መክፈት አልተቻለም። Chrome በlocalhost ወይም HTTPS ይክፈቱ።"}})();
+})();
+</script>
+</body></html>
