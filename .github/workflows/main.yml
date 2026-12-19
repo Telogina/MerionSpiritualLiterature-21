@@ -15,39 +15,56 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout project
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 11076708
+
+      - name: Install Android SDK packages
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: Android SDK Manager not found"
+            exit 1
+          fi
+
+          chmod +x "$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK
+      - name: Check website
         run: |
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          yes | sdkmanager --licenses || true
-          sdkmanager --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-      - name: Check website files
-        run: |
-          if [ ! -f index.html ]; then
-            echo "ERROR: index.html is missing!"
+          test -f index.html || {
+            echo "index.html missing"
             exit 1
-          fi
+          }
 
       - name: Create Android project
         run: |
-          mkdir -p app/src/main/java/com/merion/spiritualliterature
           mkdir -p app/src/main/assets
+          mkdir -p app/src/main/java/com/merion/spiritualliterature
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -57,6 +74,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -64,6 +82,7 @@ jobs:
                   mavenCentral()
               }
           }
+
           rootProject.name = "Merion"
           include ':app'
           EOF
@@ -96,10 +115,9 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="Merion Spiritual Literature"
-                  android:usesCleartextTraffic="true"
-                  android:allowBackup="true">
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="true">
 
                   <activity
                       android:name=".MainActivity"
@@ -125,11 +143,12 @@ jobs:
           import android.webkit.WebChromeClient;
           import android.webkit.ValueCallback;
           import android.content.Intent;
+          import android.net.Uri;
 
           public class MainActivity extends Activity {
 
-              private WebView webView;
-              private ValueCallback<android.net.Uri[]> fileCallback;
+              WebView webView;
+              ValueCallback<Uri[]> fileCallback;
               private static final int FILE_REQUEST = 1001;
 
               @Override
@@ -149,7 +168,7 @@ jobs:
                       @Override
                       public boolean onShowFileChooser(
                           WebView view,
-                          ValueCallback<android.net.Uri[]> callback,
+                          ValueCallback<Uri[]> callback,
                           FileChooserParams params) {
 
                           if (fileCallback != null) {
@@ -158,10 +177,9 @@ jobs:
 
                           fileCallback = callback;
 
-                          Intent intent = params.createIntent();
-
                           try {
-                              startActivityForResult(intent, FILE_REQUEST);
+                              startActivityForResult(
+                                  params.createIntent(), FILE_REQUEST);
                               return true;
                           } catch (Exception e) {
                               fileCallback = null;
@@ -180,32 +198,16 @@ jobs:
                   super.onActivityResult(requestCode, resultCode, data);
 
                   if (requestCode == FILE_REQUEST && fileCallback != null) {
-                      android.net.Uri[] results = null;
+                      Uri[] results = null;
 
                       if (resultCode == RESULT_OK && data != null) {
                           if (data.getData() != null) {
-                              results = new android.net.Uri[]{data.getData()};
-                          } else if (data.getClipData() != null) {
-                              android.content.ClipData clip = data.getClipData();
-                              results = new android.net.Uri[clip.getItemCount()];
-
-                              for (int i = 0; i < clip.getItemCount(); i++) {
-                                  results[i] = clip.getItemAt(i).getUri();
-                              }
+                              results = new Uri[]{data.getData()};
                           }
                       }
 
                       fileCallback.onReceiveValue(results);
                       fileCallback = null;
-                  }
-              }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
                   }
               }
           }
@@ -228,8 +230,7 @@ jobs:
           done
 
       - name: Build APK
-        run: |
-          gradle --no-daemon --stacktrace assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Verify APK
         run: |
